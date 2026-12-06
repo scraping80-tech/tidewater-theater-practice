@@ -6,6 +6,11 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
 jobs:
   audit:
     runs-on: ubuntu-24.04
@@ -32,3 +37,24 @@ jobs:
           path: .lighthouseci
           retention-days: 7
           include-hidden-files: true
+
+  deploy:
+    needs: audit
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v5
+      - name: Prepare the site
+        run: |
+          mkdir -p dist
+          cp index.html dist/
+          cp -r img dist/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - uses: actions/deploy-pages@v4
+        id: deployment
