@@ -31,3 +31,4 @@ jobs:
           name: lighthouse-report
           path: .lighthouseci
           retention-days: 7
+          include-hidden-files: true
